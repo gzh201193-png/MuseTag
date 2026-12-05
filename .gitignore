@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+
+# Desktop build outputs
+build/
+dist/
+build_*/
+dist_*/
+build_tools/
+release/
+tmp/
+vendor/
+musetag_data/
+*.spec.bak
+MuseTag-*-source.zip
+
+# Signing material — never commit
+*.jks
+*.keystore
+keystore.properties
+*.p12
+*.pfx
+
+# Test media / generated binaries
+*.apk
+*.aab
+*.mp3
+*.wav
+*.flac
+*.m4a
+*.ogg
+*.opus
+*.exe
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local AI tooling
+.tools/
