@@ -203,6 +203,7 @@ button, input { font: inherit; }
 .mobile-nav { display: none; }
 
 /* Hero */
+.hero-copy { min-width: 0; }
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
@@ -240,6 +241,7 @@ button, input { font: inherit; }
   font-size: clamp(38px, 4.3vw, 58px);
   line-height: 1.1;
   letter-spacing: -1.8px;
+  overflow-wrap: anywhere;
   font-weight: 800;
 }
 .gradient-text {
@@ -794,7 +796,7 @@ button, input { font: inherit; }
   }
   .mobile-nav a:hover { background: rgba(124, 92, 255, 0.1); color: var(--text); }
   .hero { padding-top: 40px; }
-  .hero h1 { font-size: clamp(38px, 12vw, 54px); }
+  .hero h1 { font-size: clamp(32px, 9.5vw, 42px); letter-spacing: -1.2px; }
   .hero-lead { font-size: 15px; }
   .float-card { display: none; }
   .app-window { transform: none; }
