@@ -237,9 +237,9 @@ button, input { font: inherit; }
 }
 .hero h1 {
   margin: 22px 0 20px;
-  font-size: clamp(42px, 6vw, 74px);
-  line-height: 1.08;
-  letter-spacing: -2.4px;
+  font-size: clamp(38px, 4.3vw, 58px);
+  line-height: 1.1;
+  letter-spacing: -1.8px;
   font-weight: 800;
 }
 .gradient-text {
