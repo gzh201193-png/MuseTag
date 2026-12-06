@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MuseTag 音乐标签工坊 · Windows 桌面音乐标签工具</title>
+  <meta name="description" content="MuseTag 音乐标签工坊：从文件名解析作者与歌名，在网易云、酷狗、QQ、酷我、iTunes 搜索，把标题、艺术家、专辑、封面和双语歌词写回音频文件。">
+  <meta name="theme-color" content="#080b12">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://gzh201193-png.github.io/MuseTag/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MuseTag 音乐标签工坊">
+  <meta property="og:description" content="五音源自动匹配 · 封面 · 双语歌词 · 歌单同步 · Windows 桌面版">
+  <meta property="og:url" content="https://gzh201193-png.github.io/MuseTag/">
+  <meta property="og:image" content="https://gzh201193-png.github.io/MuseTag/screenshot-main.png">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient-orb orb-one"></div>
+    <div class="ambient-orb orb-two"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="MuseTag 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M9 18V5l10-2v13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" stroke="currentColor" stroke-width="1.8"/><circle cx="16.5" cy="16" r="2.5" stroke="currentColor" stroke-width="1.8"/></svg>
+        </span>
+        <span class="brand-text">
+          <strong>MuseTag</strong>
+          <small>音乐标签工坊</small>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="主导航">
+        <a href="#features">功能</a>
+        <a href="#screens">截图</a>
+        <a href="#download">下载</a>
+        <a href="#history">历史版本</a>
+        <a class="nav-github" href="https://github.com/gzh201193-png/MuseTag" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .7a11.3 11.3 0 0 0-3.57 22.02c.57.1.78-.24.78-.55v-2.16c-3.18.69-3.85-1.35-3.85-1.35-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.25 3.33.96.1-.74.4-1.25.73-1.54-2.54-.29-5.21-1.27-5.21-5.65 0-1.25.45-2.27 1.18-3.07-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.15 1.17a10.9 10.9 0 0 1 5.74 0c2.18-1.48 3.14-1.17 3.14-1.17.63 1.57.24 2.73.12 3.02.74.8 1.18 1.82 1.18 3.07 0 4.39-2.68 5.35-5.23 5.64.41.35.77 1.05.77 2.12v3.14c0 .31.2.66.79.55A11.3 11.3 0 0 0 12 .7Z"/></svg>
+          GitHub
+        </a>
+      </nav>
+
+      <button class="menu-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobileNav">
+        <span></span><span></span>
+      </button>
+    </div>
+
+    <nav class="mobile-nav" id="mobileNav" aria-label="移动端导航">
+      <a href="#features">功能</a>
+      <a href="#screens">截图</a>
+      <a href="#download">下载</a>
+      <a href="#history">历史版本</a>
+      <a href="https://github.com/gzh201193-png/MuseTag" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero container" aria-labelledby="hero-title">
+      <div class="hero-copy reveal">
+        <div class="eyebrow">
+          <span class="pulse-dot"></span>
+          Windows 10 / 11 · 64 位 · v1.6.9
+        </div>
+        <h1 id="hero-title">
+          让每一首歌，<br>
+          <span class="gradient-text">都有正确的名字。</span>
+        </h1>
+        <p class="hero-lead">
+          MuseTag 只从文件名解析作者与歌名，再去五大音乐平台搜索，
+          把标题、艺术家、专辑、封面和<span class="text-strong">双语 LRC 歌词</span>一次写回音频文件。
+        </p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#download">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            立即下载
+          </a>
+          <a class="button button-ghost" href="https://github.com/gzh201193-png/MuseTag" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .7a11.3 11.3 0 0 0-3.57 22.02c.57.1.78-.24.78-.55v-2.16c-3.18.69-3.85-1.35-3.85-1.35-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.25 3.33.96.1-.74.4-1.25.73-1.54-2.54-.29-5.21-1.27-5.21-5.65 0-1.25.45-2.27 1.18-3.07-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.15 1.17a10.9 10.9 0 0 1 5.74 0c2.18-1.48 3.14-1.17 3.14-1.17.63 1.57.24 2.73.12 3.02.74.8 1.18 1.82 1.18 3.07 0 4.39-2.68 5.35-5.23 5.64.41.35.77 1.05.77 2.12v3.14c0 .31.2.66.79.55A11.3 11.3 0 0 0 12 .7Z"/></svg>
+            查看源码
+          </a>
+        </div>
+        <ul class="hero-points" aria-label="产品特点">
+          <li><span>✓</span> 五音源并发匹配</li>
+          <li><span>✓</span> 封面 / 双语歌词内嵌</li>
+          <li><span>✓</span> 歌单同步 · 待匹配窗口</li>
+        </ul>
+      </div>
+
+      <div class="hero-visual reveal" aria-label="MuseTag 主界面预览">
+        <div class="app-window">
+          <div class="window-bar">
+            <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+            <span class="window-title">MuseTag · 音乐标签工坊</span>
+          </div>
+          <img src="screenshot-main.png" alt="MuseTag 主界面：音乐列表、封面、歌词和匹配结果" loading="eager">
+        </div>
+        <div class="float-card float-sources">
+          <span class="float-icon">⚡</span>
+          <div><strong>5 个音源</strong><small>并发搜索，自动选优</small></div>
+        </div>
+        <div class="float-card float-lyrics">
+          <span class="float-icon">♪</span>
+          <div><strong>双语 LRC</strong><small>逐句时间轴</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats container reveal" aria-label="核心数据">
+      <div class="stat"><strong>5</strong><span>音乐平台</span></div>
+      <div class="stat"><strong>7+</strong><span>音频格式</span></div>
+      <div class="stat"><strong>2</strong><span>语言歌词</span></div>
+      <div class="stat"><strong>1</strong><span>键写回标签</span></div>
+    </section>
+
+    <section class="section container" id="features" aria-labelledby="features-title">
+      <div class="section-heading reveal">
+        <span class="section-kicker">核心能力</span>
+        <h2 id="features-title">整理音乐，不该是一场手工劳动。</h2>
+        <p>从文件名到封面歌词，把重复操作交给 MuseTag。</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card reveal">
+          <span class="feature-icon icon-purple">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="18" cy="15" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 17 2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </span>
+          <h3>文件名智能解析</h3>
+          <p>支持「作者1、作者2 - 歌名」、全角破折号、音轨前缀、下划线和无空格连字符，不被错误旧标签带偏。</p>
+        </article>
+
+        <article class="feature-card reveal">
+          <span class="feature-icon icon-cyan">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 8.5 12 3l7 5.5M5 15.5 12 21l7-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>五大音源并发</h3>
+          <p>网易云、酷狗、QQ、酷我、iTunes 同时搜索。可单独启停，按标题、作者、时长和版本词综合打分。</p>
+        </article>
+
+        <article class="feature-card reveal">
+          <span class="feature-icon icon-pink">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m5 18 5-5 4 4 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>封面与歌词</h3>
+          <p>自动补全封面、原文和中文翻译；歌词写成带时间轴的双语 LRC，直接内嵌进音频标签。</p>
+        </article>
+
+        <article class="feature-card reveal">
+          <span class="feature-icon icon-green">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m17 16 2 2 3-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>批量匹配与写入</h3>
+          <p>整个文件夹一次处理，多选、右键框选、独立进度、随时停止。写入前可逐项选择要覆盖的标签。</p>
+        </article>
+
+        <article class="feature-card reveal">
+          <span class="feature-icon icon-orange">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M4 12h6M4 18h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M16 4v11m0 0 3-3m-3 3-3-3M14 20h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>待匹配集中处理</h3>
+          <p>没匹配上的歌自动进入独立窗口：左边列表、右边预览，窗口内自动匹配、搜索、直接写入全部。</p>
+        </article>
+
+        <article class="feature-card reveal">
+          <span class="feature-icon icon-blue">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 15V9l3 3 3-3v6M16.5 9h1.5v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>歌单同步</h3>
+          <p>酷狗（含概念版短链）、网易云、QQ 歌单粘贴链接或 ID，读取后按平台精确 ID 匹配本地文件。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section container" id="screens" aria-labelledby="screens-title">
+      <div class="section-heading reveal">
+        <span class="section-kicker">界面预览</span>
+        <h2 id="screens-title">深色、安静、专注。</h2>
+        <p>所有信息在一屏里完成：歌曲列表、匹配结果、封面和歌词预览。</p>
+      </div>
+
+      <div class="shot-grid">
+        <figure class="shot shot-wide reveal">
+          <img src="screenshot-unmatched.png" alt="待匹配窗口：左侧歌曲列表，右侧封面、标题、专辑和歌词预览" loading="lazy">
+          <figcaption><span>待匹配窗口</span> 窗口内自动匹配、预览和写入</figcaption>
+        </figure>
+        <figure class="shot reveal">
+          <img src="screenshot-playlist.png" alt="歌单同步窗口" loading="lazy">
+          <figcaption><span>歌单同步</span> 粘贴链接，一键读取</figcaption>
+        </figure>
+        <figure class="shot reveal">
+          <img src="screenshot-tutorial.png" alt="MuseTag 新手教程" loading="lazy">
+          <figcaption><span>新手教程</span> 四步 GIF 动图</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section container" id="download" aria-labelledby="download-title">
+      <div class="download-panel reveal">
+        <div class="download-copy">
+          <span class="section-kicker">免费下载</span>
+          <h2 id="download-title">MuseTag 1.6.9</h2>
+          <p>Windows 64 位打包版，解压后直接运行，无需安装 Python。</p>
+          <div class="download-meta">
+            <span>Windows 10 / 11</span>
+            <span>64 位</span>
+            <span>约 36 MB</span>
+          </div>
+
+          <a class="button button-primary button-large" href="https://wwbdm.lanzoub.com/b00yblpeeb" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            前往蓝奏云下载
+          </a>
+
+          <div class="password-box">
+            <span>提取密码</span>
+            <code id="downloadPassword">cykd</code>
+            <button class="copy-button" id="copyPassword" type="button" aria-label="复制提取密码">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              <span>复制</span>
+            </button>
+          </div>
+          <p class="download-hint">如果链接无法打开，请复制链接到浏览器，或稍后重试。写标签前请备份音乐文件。</p>
+        </div>
+
+        <div class="download-side">
+          <a class="repo-card" href="https://github.com/gzh201193-png/MuseTag" target="_blank" rel="noopener">
+            <span class="repo-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .7a11.3 11.3 0 0 0-3.57 22.02c.57.1.78-.24.78-.55v-2.16c-3.18.69-3.85-1.35-3.85-1.35-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.25 3.33.96.1-.74.4-1.25.73-1.54-2.54-.29-5.21-1.27-5.21-5.65 0-1.25.45-2.27 1.18-3.07-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.15 1.17a10.9 10.9 0 0 1 5.74 0c2.18-1.48 3.14-1.17 3.14-1.17.63 1.57.24 2.73.12 3.02.74.8 1.18 1.82 1.18 3.07 0 4.39-2.68 5.35-5.23 5.64.41.35.77 1.05.77 2.12v3.14c0 .31.2.66.79.55A11.3 11.3 0 0 0 12 .7Z"/></svg>
+            </span>
+            <span class="repo-info">
+              <small>开源仓库</small>
+              <strong>gzh201193-png / MuseTag</strong>
+              <span>github.com/gzh201193-png/MuseTag ↗</span>
+            </span>
+          </a>
+
+          <a class="history-link" href="https://github.com/gzh201193-png/MuseTag/releases" target="_blank" rel="noopener">
+            <span>
+              <small>历史版本</small>
+              <strong>1.5.0 – 1.6.9</strong>
+            </span>
+            <span class="arrow">↗</span>
+          </a>
+
+          <div class="license-note">
+            <span>MIT</span>
+            <p>源码开放，可自由使用、修改和分发；请保留版权声明。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="history" aria-labelledby="history-title">
+      <div class="section-heading reveal">
+        <span class="section-kicker">版本历史</span>
+        <h2 id="history-title">从 1.5.0 到 1.6.9。</h2>
+        <p>每个版本都在 GitHub Releases 保留独立安装包和 SHA-256。</p>
+      </div>
+      <div class="history-grid reveal">
+        <a href="https://github.com/gzh201193-png/MuseTag/releases/tag/v1.6.9" target="_blank" rel="noopener">
+          <small>最新</small><strong>1.6.9</strong><span>当前推荐版本</span>
+        </a>
+        <a href="https://github.com/gzh201193-png/MuseTag/releases/tag/v1.6.0" target="_blank" rel="noopener">
+          <small>1.6 系列</small><strong>1.6.0</strong><span>功能稳定版</span>
+        </a>
+        <a href="https://github.com/gzh201193-png/MuseTag/releases/tag/v1.5.0" target="_blank" rel="noopener">
+          <small>1.5 系列</small><strong>1.5.0</strong><span>历史起点</span>
+        </a>
+        <a class="history-all" href="https://github.com/gzh201193-png/MuseTag/releases" target="_blank" rel="noopener">
+          <small>全部版本</small><strong>17 个 Releases</strong><span>查看完整历史 ↗</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="section container" aria-labelledby="faq-title">
+      <div class="section-heading reveal">
+        <span class="section-kicker">常见问题</span>
+        <h2 id="faq-title">下载与使用</h2>
+      </div>
+      <div class="faq reveal">
+        <details>
+          <summary>下载后怎么用？</summary>
+          <p>解压 ZIP，双击 <code>MuseTag.exe</code>。首次启动会显示新手教程；添加音乐文件夹后即可自动匹配和写入。</p>
+        </details>
+        <details>
+          <summary>提取密码是多少？</summary>
+          <p>蓝奏云分享密码是 <code>cykd</code>。下载页上方也提供了一键复制按钮。</p>
+        </details>
+        <details>
+          <summary>会修改我的音乐文件吗？</summary>
+          <p>会。MuseTag 会把标签、封面和歌词直接写回音频文件；批量操作前请务必备份。默认先写临时副本，校验成功后再替换原文件。</p>
+        </details>
+        <details>
+          <summary>支持哪些格式？</summary>
+          <p>可写入 MP3、FLAC、M4A/MP4、OGG、Opus、WAV、AIFF；WMA、APE、WV、AAC 目前只读不写。</p>
+        </details>
+        <details>
+          <summary>为什么必须从文件名解析？</summary>
+          <p>很多歌曲原来的标签就是错的，用错误标签去搜索只会得到更错误的结果。MuseTag 只用文件名里的「作者 - 歌名」作为搜索依据，原标签只作参考。</p>
+        </details>
+        <details>
+          <summary>源码在哪里？</summary>
+          <p>仓库地址：<a href="https://github.com/gzh201193-png/MuseTag" target="_blank" rel="noopener">github.com/gzh201193-png/MuseTag</a>，使用 MIT 许可证。</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark small" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M9 18V5l10-2v13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" stroke="currentColor" stroke-width="1.8"/><circle cx="16.5" cy="16" r="2.5" stroke="currentColor" stroke-width="1.8"/></svg>
+        </span>
+        <div><strong>MuseTag</strong><small>音乐标签工坊 · by 大肥鱼</small></div>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/gzh201193-png/MuseTag" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/gzh201193-png/MuseTag/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="#download">下载</a>
+        <a href="#top">回到顶部 ↑</a>
+      </div>
+      <p class="footer-note">本项目与网易云音乐、酷狗音乐、QQ 音乐、酷我音乐、iTunes 无隶属关系。请遵守各平台条款，仅用于整理自己拥有合法访问权的音乐。© <span id="year">2026</span> MuseTag</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">密码已复制</div>
+  <script src="site.js"></script>
+</body>
+</html>
