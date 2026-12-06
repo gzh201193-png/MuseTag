@@ -4,6 +4,8 @@
 
 > 搜索不读取歌曲原有标签，避免"用错误标签去搜索错误结果"；原有标签只在右侧作为参考显示。
 
+> 官网 / 下载页：https://gzh201193-png.github.io/MuseTag/
+
 ![MuseTag 主界面](docs/screenshot-main.png)
 
 ## 功能
