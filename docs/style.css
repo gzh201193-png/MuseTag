@@ -496,6 +496,116 @@ button, input { font: inherit; }
 }
 .shot figcaption span { color: var(--text); font-weight: 700; margin-right: 8px; }
 
+/* Video / Bilibili */
+.video-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.55fr);
+  gap: 14px;
+}
+.video-card, .channel-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.video-card:hover, .channel-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(251, 114, 153, 0.5);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+.video-thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background-size: cover;
+  background-position: top left;
+  background-color: #0b0e17;
+  border-bottom: 1px solid var(--line);
+}
+.video-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(8, 11, 18, 0.82), rgba(8, 11, 18, 0.06) 55%);
+}
+.play-button {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 50%;
+  background: rgba(251, 114, 153, 0.9);
+  color: #fff;
+  box-shadow: 0 14px 34px rgba(251, 114, 153, 0.35);
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+.play-button svg { width: 28px; height: 28px; margin-left: 4px; }
+.video-card:hover .play-button { transform: translate(-50%, -50%) scale(1.08); background: #fb7299; }
+.bili-badge {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  z-index: 2;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(8, 11, 18, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 10px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.video-info { padding: 20px 22px 22px; }
+.video-info small, .channel-info small {
+  display: block;
+  margin-bottom: 6px;
+  color: #fb9ab8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.video-info h3, .channel-info h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  line-height: 1.45;
+}
+.video-info p, .channel-info p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.video-link { color: #fb9ab8; font-size: 12px; font-weight: 700; }
+.channel-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 30px;
+  padding: 28px;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(251, 114, 153, 0.2), transparent 55%),
+    linear-gradient(160deg, #181b2a, #0e111b);
+}
+.bili-mark {
+  width: 66px;
+  height: 66px;
+  display: grid;
+  place-items: center;
+  border-radius: 19px;
+  color: #fff;
+  background: linear-gradient(145deg, #ff9fbb, #fb7299 55%, #e84b7e);
+  box-shadow: 0 14px 32px rgba(251, 114, 153, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  font-size: 30px;
+  font-weight: 800;
+}
+.channel-info { margin-top: auto; }
+.channel-info span { color: #fb9ab8; font-size: 12px; font-weight: 700; }
+
 /* Download */
 .download-panel {
   position: relative;
@@ -764,6 +874,7 @@ button, input { font: inherit; }
   .hero-visual { max-width: 760px; margin-inline: auto; width: 100%; }
   .hero h1 { letter-spacing: -1.6px; }
   .feature-grid { grid-template-columns: repeat(2, 1fr); }
+  .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .download-panel { grid-template-columns: 1fr; }
   .download-side { display: grid; grid-template-columns: 1fr 1fr; }
   .license-note { grid-column: span 2; }
@@ -802,6 +913,8 @@ button, input { font: inherit; }
   .app-window { transform: none; }
   .stats { grid-template-columns: repeat(2, 1fr); gap: 16px 0; margin-bottom: 58px; }
   .feature-grid { grid-template-columns: 1fr; }
+  .video-grid { grid-template-columns: 1fr; }
+  .channel-card { min-height: 220px; }
   .shot-grid { grid-template-columns: 1fr; }
   .shot-wide { grid-row: auto; }
   .shot img { max-height: 420px; }
