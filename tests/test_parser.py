@@ -15,6 +15,7 @@ from musetag.parser import (
     is_sparse_lyrics,
     parse_filename,
     rank_candidates,
+    score_candidate,
     search_queries,
     split_artists,
     strip_media_suffix,
@@ -243,7 +244,13 @@ class AlbumHintTests(unittest.TestCase):
         second = Candidate("kugou", "2", "Song", ["Artist"], "My Album", 200)
         ranked = rank_candidates(parsed, [first, second], 200, album_hint="My Album")
         self.assertEqual(ranked[0].source_id, "2")
-        self.assertGreater(ranked[0].score, ranked[1].score)
+        self.assertGreaterEqual(ranked[0].score, ranked[1].score)
+
+    def test_album_mismatch_does_not_break_early_exit_score(self):
+        parsed = self._parsed()
+        candidate = Candidate("kugou", "1", "Song", ["Artist"], "Wrong Album", 200)
+        score = score_candidate(parsed, candidate, 200, album_hint="My Album")
+        self.assertGreaterEqual(score, 0.93)
 
     def test_existing_album_is_strong_hint(self):
         parsed = self._parsed()

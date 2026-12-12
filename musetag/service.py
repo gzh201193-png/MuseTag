@@ -241,6 +241,7 @@ class MusicService:
 
         pooled: list[Candidate] = []
         errors: list[tuple[str, str]] = []
+        album_hint = self._album_hint(track)
         deadline = time.monotonic() + 25
         for query in search_queries(track.parsed):
             if cancel_event is not None and cancel_event.is_set():
@@ -252,7 +253,7 @@ class MusicService:
             errors.extend(outcome.errors)
             ranked = rank_candidates(
                 track.parsed, pooled, track.duration,
-                album_hint=self._album_hint(track),
+                album_hint=album_hint,
                 existing_album=track.existing_album,
             )
             # 高分结果才提前结束；0.85~0.93 的结果继续用后续查询交叉验证，
@@ -262,7 +263,7 @@ class MusicService:
 
         ranked = rank_candidates(
             track.parsed, pooled, track.duration,
-            album_hint=self._album_hint(track),
+            album_hint=album_hint,
             existing_album=track.existing_album,
         )
         result.candidates = ranked
