@@ -128,7 +128,7 @@ All We Know (Virtual Riot Remix).mp3   ← 没有分隔符时整体作为歌名
 
 ### 打包版（推荐）
 
-下载 `MuseTag-1.7.1-win64.zip`，解压到任意可写目录，双击 `MuseTag.exe`。
+下载 `MuseTag-1.7.2-win64.zip`，解压到任意可写目录，双击 `MuseTag.exe`。
 
 - 这是 PyInstaller 生成的 **onedir** 版本，必须保留 `_internal` 文件夹。
 - 首次启动如果 Windows SmartScreen 拦截，选择「更多信息 → 仍要运行」。

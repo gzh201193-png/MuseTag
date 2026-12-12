@@ -36,8 +36,12 @@ class WriteOptionsDialog(tk.Toplevel):
         self.title("写入选项 · MuseTag")
         self.configure(bg=T.BG)
         self.transient(parent)
-        self.resizable(False, False)
-        center_window(self, parent, 640, 566)
+        self.resizable(True, True)
+        # 4K/高缩放或小屏下避免底部“开始写入”被挤出屏幕
+        screen_h = self.winfo_screenheight()
+        height = min(566, max(430, screen_h - 160))
+        center_window(self, parent, 640, height)
+        self.minsize(560, 420)
         self._vars: dict[str, tk.BooleanVar] = {}
         self._build()
         T.enable_dark_titlebar(self)

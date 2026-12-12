@@ -33,6 +33,30 @@ from .parser import WRITABLE_EXTENSIONS
 log = logging.getLogger(__name__)
 
 SUPPORTED_WRITE_EXTENSIONS = WRITABLE_EXTENSIONS
+
+
+def is_network_path(path: Path) -> bool:
+    """判断文件是否位于 SMB/UNC 或映射的网络驱动器。
+
+    SMB 上“复制到同目录临时文件再 os.replace”会额外传输整首歌，
+    大文件看起来像卡住；网络路径改为原地写入。
+    """
+    text = str(path)
+    if text.startswith("\\\\"):
+        return True
+    if os.name != "nt":
+        return text.startswith("//")
+    try:
+        drive, _ = os.path.splitdrive(os.path.abspath(text))
+        if not drive:
+            return False
+        import ctypes
+
+        return ctypes.windll.kernel32.GetDriveTypeW(drive + "\\") == 4
+    except Exception:
+        return False
+
+
 _COVER_KEYS = {"APIC", "covr", "METADATA_BLOCK_PICTURE", "metadata_block_picture"}
 _LYRIC_KEYS = {"USLT", "LYRICS", "UNSYNCEDLYRICS", "LYRICS_TRANSLATION", "©lyr", "\xa9lyr"}
 _FIELD_KEYS_ID3 = {"TIT2", "TPE1", "TALB", "TPE2", "TDRC", "TYER", "TRCK", "TCON"}
@@ -595,8 +619,13 @@ def write_tags(track_path: Path, meta: Meta, settings) -> WriteResult:
         return WriteResult(False, f"暂不支持 {path.suffix or '该'} 格式", path)
 
     warnings: list[str] = []
+    safe_write = settings.safe_write
+    if safe_write and is_network_path(path):
+        # 网络共享避免整文件复制+原子替换，直接原地写，速度更快也更兼容 SMB。
+        safe_write = False
+        warnings.append("网络共享/飞牛等 SMB 路径已切换为原地写入")
     prepared_cover, _ = _cover_payload(meta, settings) if settings.write_cover_file else (b"", "")
-    if settings.safe_write:
+    if safe_write:
         tmp = path.with_name(f".{path.stem}.{uuid.uuid4().hex[:8]}.musetag{path.suffix}")
         try:
             shutil.copy2(path, tmp)

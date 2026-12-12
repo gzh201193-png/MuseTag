@@ -5,6 +5,7 @@ import shutil
 import struct
 import unittest
 import uuid
+from unittest.mock import patch
 from pathlib import Path
 
 import mutagen
@@ -16,7 +17,7 @@ from mutagen.mp3 import MP3
 from musetag.config import Settings
 from musetag.lyrics import build_doc
 from musetag.models import Meta
-from musetag.tagging import read_existing, write_tags
+from musetag.tagging import is_network_path, read_existing, write_tags
 
 
 def make_cover() -> bytes:
@@ -264,5 +265,24 @@ class TaggingTests(unittest.TestCase):
         self.assertEqual(info.album, self.meta.album)
 
 
+
+    def test_network_path_uses_direct_write(self):
+        path = self.dir / "smb.mp3"
+        make_mp3(path)
+        with patch("musetag.tagging.is_network_path", return_value=True):
+            result = write_tags(path, self.meta, self.settings)
+        self.assertTrue(result.ok, result.message)
+        self.assertTrue(any("原地写入" in warning for warning in result.warnings))
+        self.assertEqual(str(MP3(path).tags["TALB"]), self.meta.album)
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class NetworkPathTests(unittest.TestCase):
+    def test_unc_path_is_network(self):
+        self.assertTrue(is_network_path(Path(r"\\NAS\Music\song.flac")))
+
+    def test_local_path_is_not_network(self):
+        self.assertFalse(is_network_path(Path(r"C:\Temp\song.flac")))
+

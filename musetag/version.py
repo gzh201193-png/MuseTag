@@ -1,4 +1,4 @@
 APP_NAME = "MuseTag"
 APP_TITLE = "MuseTag · 音乐标签工坊"
-APP_VERSION = "1.7.1"
+APP_VERSION = "1.7.2"
 APP_AUTHOR = "MuseTag"

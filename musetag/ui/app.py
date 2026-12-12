@@ -108,7 +108,14 @@ class MuseTagApp:
         T.apply_theme(self.root)
         self.root.title(APP_TITLE)
         self.root.configure(bg=T.BG)
-        self.root.minsize(1180, 820)
+        # 4K/高缩放下屏幕逻辑高度可能只有 720p 左右，固定 1180x820
+        # 会把右侧底部的写入按钮顶出屏幕；按实际屏幕收紧最小尺寸。
+        screen_w = self.root.winfo_screenwidth()
+        screen_h = self.root.winfo_screenheight()
+        self.root.minsize(
+            min(1160, max(900, screen_w - 80)),
+            min(760, max(560, screen_h - 140)),
+        )
         try:
             png = BASE_DIR / "assets" / "icon.png"
             if png.exists():
@@ -424,6 +431,7 @@ class MuseTagApp:
             self.btn_add, self.btn_add_folder, self.btn_remove, self.btn_clear,
             self.btn_auto, self.btn_write_all, self.btn_settings, self.btn_playlist, self.btn_search_track,
             self.btn_apply, self.btn_save_lrc, self.btn_rematch, self.btn_change_cover, self.btn_unmatched,
+            self.btn_status_write, self.btn_status_write_all,
             self.chk_write_cover, self.chk_write_lyrics, self.chk_write_lrc,
         ]
 
@@ -478,7 +486,7 @@ class MuseTagApp:
         self.var_write_lrc.set(self.settings.write_lrc)
 
     def _build_statusbar(self):
-        bar = tk.Frame(self.root, bg=T.BG_SOFT, height=28)
+        bar = tk.Frame(self.root, bg=T.BG_SOFT, height=36)
         bar.pack(fill="x", side="bottom")
         bar.pack_propagate(False)
         self.status_var = tk.StringVar(value="")
@@ -489,8 +497,18 @@ class MuseTagApp:
         self.stats_var = tk.StringVar(value="")
         tk.Label(
             bar, textvariable=self.stats_var, bg=T.BG_SOFT, fg=T.MUTED_DARK, font=(T.FONT_UI, 8),
-            anchor="e", padx=24,
+            anchor="e", padx=12,
         ).pack(side="right")
+        # 状态栏常驻按钮：4K/低逻辑高度下，右侧编辑区底部按钮可能不可见，
+        # 这里始终保留一键写入入口。
+        self.btn_status_write_all = make_button(
+            bar, "写入全部", self._write_all, kind="secondary", padx=9, pady=2, font_size=8
+        )
+        self.btn_status_write_all.pack(side="right", padx=(6, 4))
+        self.btn_status_write = make_button(
+            bar, "写入当前", self._apply_current, kind="primary", padx=9, pady=2, font_size=8
+        )
+        self.btn_status_write.pack(side="right", padx=(0, 4))
 
     def _build_context_menu(self):
         self.menu = tk.Menu(
@@ -564,7 +582,7 @@ class MuseTagApp:
 
     def _update_editor_buttons(self):
         enabled = self._current_id is not None and not self._busy
-        for button in (self.btn_apply, self.btn_save_lrc, self.btn_change_cover, self.btn_search_track, self.btn_rematch):
+        for button in (self.btn_apply, self.btn_save_lrc, self.btn_change_cover, self.btn_search_track, self.btn_rematch, self.btn_status_write):
             button.configure(state="normal" if enabled else "disabled")
         for entry in self.entries:
             entry.configure(state="normal" if (self._current_id is not None and not self._busy) else "disabled")
@@ -902,7 +920,7 @@ class MuseTagApp:
         state = "normal" if (enabled and not self._busy) else "disabled"
         for entry in self.entries:
             entry.configure(state=state)
-        for button in (self.btn_apply, self.btn_save_lrc, self.btn_change_cover, self.btn_search_track, self.btn_rematch):
+        for button in (self.btn_apply, self.btn_save_lrc, self.btn_change_cover, self.btn_search_track, self.btn_rematch, self.btn_status_write):
             button.configure(state=state)
         if not enabled:
             self.file_label.configure(text="未选择歌曲")
@@ -1610,8 +1628,8 @@ class MuseTagApp:
             self.root.update_idletasks()
             width, height = self.root.winfo_width(), self.root.winfo_height()
             screen_w, screen_h = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
-            height = min(height, max(700, screen_h - 120))
-            width = min(width, max(1000, screen_w - 80))
+            height = min(height, max(560, screen_h - 100))
+            width = min(width, max(900, screen_w - 60))
             x = max(20, (screen_w - width) // 2)
             y = max(20, (screen_h - height - 70) // 2)
             self.root.geometry(f"{width}x{height}+{x}+{y}")
@@ -1624,6 +1642,8 @@ class MuseTagApp:
         self.root.bind("<Control-f>", lambda _event: self._focus_filter())
         self.root.bind("<Control-F>", lambda _event: self._focus_filter())
         self.root.bind("<F5>", lambda _event: self._auto_match())
+        self.root.bind("<Control-s>", lambda _event: self._apply_current())
+        self.root.bind("<Control-S>", lambda _event: self._apply_current())
         self.root.bind("<Control-s>", lambda _event: self._apply_current())
         self.root.bind("<Delete>", lambda _event: self._remove_selected())
         self.root.bind("<Escape>", lambda _event: self._clear_filter())
