@@ -207,6 +207,8 @@ class Track:
     selected: Candidate | None = None
     detail: SongDetail | None = None
     existing_summary: str = ""
+    existing_album: str = ""
+    album_hint: str = ""
 
     @property
     def filename(self) -> str:
@@ -254,6 +256,7 @@ class Track:
         self.meta = Meta(
             title=self.parsed.title,
             artists=list(self.parsed.artists),
+            album=self.existing_album or self.album_hint,
             source="",
             source_id="",
             source_label="",

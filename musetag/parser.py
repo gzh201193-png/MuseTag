@@ -470,10 +470,37 @@ def title_similarity(expected: str, actual: str) -> float:
     return max(0.0, min(1.0, ratio))
 
 
+
+def album_similarity(expected: str, actual: str) -> float:
+    """专辑名相似度，容忍 Deluxe/Remastered/精选集后缀。"""
+    exp = normalize(expected)
+    act = normalize(actual)
+    if not exp or not act:
+        return 0.0
+    if exp == act:
+        return 1.0
+    if exp in act or act in exp:
+        shorter = min(len(exp), len(act))
+        longer = max(len(exp), len(act))
+        return 0.82 + 0.16 * (shorter / max(longer, 1))
+    # 去掉常见版本词后再比较，例如 "CALM (Deluxe)" vs "CALM"
+    edition = re.compile(r"(deluxe|remaster(?:ed)?|expanded|special|limited|edition|version|explicit|clean|bonus|anniversary|super|single|ep)", re.I)
+    exp2 = normalize(edition.sub("", expected))
+    act2 = normalize(edition.sub("", actual))
+    if exp2 and act2:
+        if exp2 == act2:
+            return 0.9
+        if exp2 in act2 or act2 in exp2:
+            return 0.72
+    return 0.0
+
+
 def score_candidate(
     parsed: ParsedName,
     candidate: Candidate,
     file_duration: float = 0.0,
+    album_hint: str = "",
+    existing_album: str = "",
 ) -> float:
     """综合标题、作者、时长给候选打分，0..1。"""
     if not candidate.title:
@@ -507,13 +534,33 @@ def score_candidate(
         score *= 0.60
     if is_instrumental(parsed.title) != is_instrumental(candidate.title):
         score *= 0.72
-    return max(0.0, min(0.99, score))
+    # 文件夹名/已有专辑标签作为专辑线索：匹配时加分，明显冲突时轻微降权。
+    if candidate.album:
+        if album_hint:
+            sim = album_similarity(album_hint, candidate.album)
+            if sim >= 0.82:
+                score = min(1.0, score + 0.075)
+            elif sim > 0.0:
+                score = min(1.0, score + 0.035)
+            else:
+                score *= 0.94
+        if existing_album:
+            sim = album_similarity(existing_album, candidate.album)
+            if sim >= 0.82:
+                score = min(1.0, score + 0.085)
+            elif sim > 0.0:
+                score = min(1.0, score + 0.04)
+            else:
+                score *= 0.92
+    return max(0.0, min(1.0, score))
 
 
 def rank_candidates(
     parsed: ParsedName,
     candidates: list[Candidate],
     file_duration: float = 0.0,
+    album_hint: str = "",
+    existing_album: str = "",
 ) -> list[Candidate]:
     seen: dict[str, Candidate] = {}
     for candidate in candidates:
@@ -521,7 +568,7 @@ def rank_candidates(
             continue
         key = candidate.uid
         if key not in seen:
-            candidate.score = score_candidate(parsed, candidate, file_duration)
+            candidate.score = score_candidate(parsed, candidate, file_duration, album_hint, existing_album)
             seen[key] = candidate
 
     # 跨音源一致性：多个平台都给出同一标题/作者/时长时，小幅加分。

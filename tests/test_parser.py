@@ -4,6 +4,7 @@ import unittest
 
 from musetag.models import Candidate, ParsedName
 from musetag.parser import (
+    album_similarity,
     base_title,
     best_candidate,
     core_title,
@@ -218,3 +219,35 @@ class LyricQualityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AlbumHintTests(unittest.TestCase):
+    def _parsed(self):
+        return ParsedName(
+            source_name="test.mp3",
+            stem="test",
+            artist_text="Artist",
+            artists=["Artist"],
+            title="Song",
+            had_separator=True,
+        )
+
+    def test_album_similarity_editions(self):
+        self.assertGreater(album_similarity("CALM", "CALM (Deluxe)"), 0.8)
+        self.assertGreater(album_similarity("范特西", "周杰伦 - 范特西"), 0.7)
+        self.assertEqual(album_similarity("Album A", "Album B"), 0.0)
+
+    def test_folder_album_prefers_matching_candidate(self):
+        parsed = self._parsed()
+        first = Candidate("kugou", "1", "Song", ["Artist"], "Some Compilation", 200)
+        second = Candidate("kugou", "2", "Song", ["Artist"], "My Album", 200)
+        ranked = rank_candidates(parsed, [first, second], 200, album_hint="My Album")
+        self.assertEqual(ranked[0].source_id, "2")
+        self.assertGreater(ranked[0].score, ranked[1].score)
+
+    def test_existing_album_is_strong_hint(self):
+        parsed = self._parsed()
+        first = Candidate("kugou", "1", "Song", ["Artist"], "Wrong Album", 200)
+        second = Candidate("kugou", "2", "Song", ["Artist"], "Old Album", 200)
+        ranked = rank_candidates(parsed, [first, second], 200, existing_album="Old Album")
+        self.assertEqual(ranked[0].source_id, "2")

@@ -225,7 +225,7 @@ class MuseTagApp:
 
         tree_frame = tk.Frame(card, bg=T.CARD)
         tree_frame.pack(fill="both", expand=True, padx=14, pady=(0, 4))
-        columns = ("status", "file", "title", "artist", "duration", "source")
+        columns = ("status", "file", "title", "artist", "album", "duration", "source")
         self.tree = ttk.Treeview(
             tree_frame,
             columns=columns,
@@ -238,10 +238,11 @@ class MuseTagApp:
             "file": "文件名",
             "title": "标题",
             "artist": "艺术家",
+            "album": "专辑",
             "duration": "时长",
             "source": "音源",
         }
-        widths = {"status": 76, "file": 240, "title": 200, "artist": 168, "duration": 54, "source": 80}
+        widths = {"status": 76, "file": 220, "title": 180, "artist": 145, "album": 180, "duration": 54, "source": 76}
         for key in columns:
             self.tree.heading(
                 key,
@@ -252,8 +253,8 @@ class MuseTagApp:
                 key,
                 width=widths[key],
                 minwidth=48,
-                anchor="w" if key in ("file", "title", "artist") else "center",
-                stretch=key in ("file", "title", "artist"),
+                anchor="w" if key in ("file", "title", "artist", "album") else "center",
+                stretch=key in ("file", "title", "artist", "album"),
             )
         self.tree.tag_configure("pending", foreground=T.MUTED)
         self.tree.tag_configure("scanning", foreground=T.BLUE)
@@ -277,7 +278,7 @@ class MuseTagApp:
 
         self.empty_label = tk.Label(
             tree_frame,
-            text="还没有添加音乐\n\n点击「＋ 添加文件」或「＋ 文件夹」开始\n搜索只使用文件名，不读取已有标签",
+            text="还没有添加音乐\n\n点击「＋ 添加文件」或「＋ 文件夹」开始\n搜索只使用文件名；已有专辑仅用于校验",
             bg=T.CARD,
             fg=T.MUTED,
             font=(T.FONT_UI, 10),
@@ -659,7 +660,7 @@ class MuseTagApp:
         def work():
             for index, (tid, path) in enumerate(snapshots, start=1):
                 info = read_existing(path)
-                self._events.put(("scan", {"track_id": tid, "duration": info.duration, "summary": info.summary}))
+                self._events.put(("scan", {"track_id": tid, "duration": info.duration, "summary": info.summary, "album": info.album}))
                 self._events.put(("scan_progress", {"done": index, "total": len(snapshots)}))
             self._events.put(("scan_done", {"total": len(snapshots)}))
 
@@ -669,10 +670,11 @@ class MuseTagApp:
         status = f"{track.status_dot} {track.status_label}"
         title = _shorten(track.meta.title or track.parsed.title, 30)
         artist = _shorten(track.meta.artist_text or track.parsed.artist_text, 24)
+        album = _shorten(track.meta.album, 26) if track.meta.album else ""
         source = ""
         if track.meta.source and track.status in (STATUS_MATCHED, STATUS_DONE, STATUS_WRITING):
             source = f"{SOURCE_SHORT.get(track.meta.source, track.meta.source)} {track.score * 100:.0f}%"
-        return (status, _shorten(track.filename, 34), title, artist, track.duration_text, source)
+        return (status, _shorten(track.filename, 34), title, artist, album, track.duration_text, source)
 
     def _refresh_row(self, track: Track):
         if track.id not in self.tree.get_children():
@@ -715,7 +717,7 @@ class MuseTagApp:
         elif current in visible:
             self.tree.selection_set(current)
         if not self.order:
-            self.empty_label.configure(text="还没有添加音乐\n\n点击「＋ 添加文件」或「＋ 文件夹」开始\n搜索只使用文件名，不读取已有标签")
+            self.empty_label.configure(text="还没有添加音乐\n\n点击「＋ 添加文件」或「＋ 文件夹」开始\n搜索只使用文件名；已有专辑仅用于校验")
             self.empty_label.place(relx=0.5, rely=0.43, anchor="center")
         elif not visible:
             self.empty_label.configure(text="没有符合筛选条件的歌曲")
@@ -1379,7 +1381,7 @@ class MuseTagApp:
             self.tree.delete(iid)
         self._current_id = None
         self._set_editor_enabled(False)
-        self.empty_label.configure(text="还没有添加音乐\n\n点击「＋ 添加文件」或「＋ 文件夹」开始\n搜索只使用文件名，不读取已有标签")
+        self.empty_label.configure(text="还没有添加音乐\n\n点击「＋ 添加文件」或「＋ 文件夹」开始\n搜索只使用文件名；已有专辑仅用于校验")
         self.empty_label.place(relx=0.5, rely=0.43, anchor="center")
         self._set_progress(0, 0, "")
         self._update_counts()
@@ -1491,6 +1493,12 @@ class MuseTagApp:
                 return
             track.duration = payload.get("duration", 0.0)
             track.existing_summary = payload.get("summary", "")
+            track.existing_album = payload.get("album", "")
+            track.album_hint = MusicService._album_hint(track)
+            if track.existing_album:
+                track.meta.album = track.existing_album
+            elif not track.meta.album:
+                track.meta.album = track.album_hint
             if track.status == STATUS_SCANNING:
                 track.status = STATUS_PENDING
             self._refresh_row(track)

@@ -17,6 +17,7 @@ from .models import Candidate, Meta, ParsedName, SongDetail, Track
 from .playlists import PlaylistEntry, PlaylistInfo, entry_to_candidate, fetch_playlist
 from .parser import (
     base_title,
+    clean_text,
     core_title,
     is_ai_lyrics,
     is_credit_lyrics,
@@ -55,6 +56,14 @@ def _artist_parts(artists) -> list[str]:
             if token:
                 parts.append(token)
     return parts
+
+_GENERIC_ALBUM_FOLDERS = {
+    "music", "musics", "music library", "download", "downloads", "audio",
+    "songs", "song", "albums", "album", "tracks", "track", "media",
+    "音乐", "歌曲", "音频", "我的音乐", "下载", "新建文件夹", "unknown",
+    "unknown album", "未知专辑", "various artists", "variousartist", "va",
+    "compilation", "compilations", "合辑", "精选集", "cd", "disc", "disk",
+}
 
 _COMPILATION_WORDS = {
     "hits", "pop hits", "playlist", "compilation", "best of", "greatest",
@@ -199,6 +208,29 @@ class MusicService:
         outcome.candidates = rank_candidates(parsed, outcome.candidates, duration)
         return outcome
 
+    @staticmethod
+    def _album_hint(track: Track) -> str:
+        """从父目录推断专辑名；跳过 Music/Download/CD1 这类通用目录。"""
+        try:
+            parent = track.path.parent
+            artist_keys = {normalize(a) for a in (track.parsed.artists or []) if normalize(a)}
+            for _ in range(2):
+                name = clean_text(parent.name)
+                key = normalize(name)
+                # 父目录就是歌手名时通常是 Artist/Song 结构，不能当专辑
+                if key in artist_keys:
+                    parent = parent.parent
+                    continue
+                if name and key not in _GENERIC_ALBUM_FOLDERS:
+                    if not re.fullmatch(r"(cd|disc|disk)\s*\d+", key):
+                        # 去掉常见的抓轨/音质后缀，保留专辑主体
+                        name = re.sub(r"\s*[\[【(（](?:flac|mp3|wav|16bit|24bit|cd|disc)\s*\d*[\]】)）]\s*$", "", name, flags=re.I)
+                        return clean_text(name)
+                parent = parent.parent
+        except Exception:
+            pass
+        return ""
+
     # ------------------------------------------------------------------ 自动匹配
     def auto_match(self, track: Track, cancel_event: threading.Event | None = None) -> MatchResult:
         result = MatchResult(track_id=track.id)
@@ -218,13 +250,21 @@ class MusicService:
             outcome = self.search(query, cancel_event=cancel_event)
             pooled.extend(outcome.candidates)
             errors.extend(outcome.errors)
-            ranked = rank_candidates(track.parsed, pooled, track.duration)
+            ranked = rank_candidates(
+                track.parsed, pooled, track.duration,
+                album_hint=self._album_hint(track),
+                existing_album=track.existing_album,
+            )
             # 高分结果才提前结束；0.85~0.93 的结果继续用后续查询交叉验证，
             # 避免把片段版/翻唱版当成最终结果。
             if ranked and ranked[0].score >= 0.93:
                 break
 
-        ranked = rank_candidates(track.parsed, pooled, track.duration)
+        ranked = rank_candidates(
+            track.parsed, pooled, track.duration,
+            album_hint=self._album_hint(track),
+            existing_album=track.existing_album,
+        )
         result.candidates = ranked
         if errors:
             result.warnings.append("；".join(f"{SOURCE_SHORT.get(k, k)}：{m}" for k, m in errors))
@@ -367,7 +407,11 @@ class MusicService:
         pairs: list[tuple[Track, PlaylistEntry, float]] = []
         total = len(track_list)
         for index, track in enumerate(track_list, start=1):
-            ranked = rank_candidates(track.parsed, candidates, track.duration)
+            ranked = rank_candidates(
+                track.parsed, candidates, track.duration,
+                album_hint=self._album_hint(track),
+                existing_album=track.existing_album,
+            )
             for candidate in ranked:
                 key = (candidate.source, candidate.source_id)
                 if key in used:

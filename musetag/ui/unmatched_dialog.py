@@ -96,18 +96,19 @@ class UnmatchedDialog(tk.Toplevel):
         left_card.grid(row=0, column=0, sticky="nsew", padx=(0, 12))
         inner = tk.Frame(left_card, bg=T.CARD)
         inner.pack(fill="both", expand=True, padx=12, pady=12)
-        columns = ("file", "status", "result")
+        columns = ("file", "album", "status", "result")
         self.tree = ttk.Treeview(
             inner, columns=columns, show="headings", style="Tracks.Treeview", selectmode="extended"
         )
         headings = {
-            "file": ("文件名", 330),
-            "status": ("状态", 70),
-            "result": ("匹配结果 / 原因", 220),
+            "file": ("文件名", 290),
+            "album": ("专辑", 160),
+            "status": ("状态", 65),
+            "result": ("匹配结果 / 原因", 200),
         }
         for key, (label, width) in headings.items():
             self.tree.heading(key, text=label)
-            self.tree.column(key, width=width, anchor="w", stretch=key in ("file", "result"))
+            self.tree.column(key, width=width, anchor="w", stretch=key in ("file", "album", "result"))
         scroll = ttk.Scrollbar(inner, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=scroll.set)
         self.tree.pack(side="left", fill="both", expand=True)
@@ -274,7 +275,7 @@ class UnmatchedDialog(tk.Toplevel):
                 result = "没有找到匹配结果"
             else:
                 result = "等待匹配"
-            values = (track.filename, track.status_label, result[:120])
+            values = (track.filename, track.meta.album, track.status_label, result[:120])
             item = self._rows.get(track.id)
             if item and self.tree.exists(item):
                 self.tree.item(item, values=values)
