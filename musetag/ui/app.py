@@ -100,6 +100,7 @@ class MuseTagApp:
         self._poll_events()
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
         self._bind_shortcuts()
+        self._bind_drop_files()
         if not self.settings.tutorial_seen and not os.environ.get("MUSETAG_SKIP_TUTORIAL"):
             self.root.after(700, self._show_tutorial)
 
@@ -285,7 +286,7 @@ class MuseTagApp:
 
         self.empty_label = tk.Label(
             tree_frame,
-            text="还没有添加音乐\n\n点击「＋ 添加文件」或「＋ 文件夹」开始\n搜索只使用文件名；已有专辑仅用于校验",
+            text="还没有添加音乐\n\n点击「＋ 添加文件」或「＋ 文件夹」开始\n搜索只使用文件名；已有专辑仅用于校验\n也可以直接把文件或文件夹拖进窗口",
             bg=T.CARD,
             fg=T.MUTED,
             font=(T.FONT_UI, 10),
@@ -735,7 +736,7 @@ class MuseTagApp:
         elif current in visible:
             self.tree.selection_set(current)
         if not self.order:
-            self.empty_label.configure(text="还没有添加音乐\n\n点击「＋ 添加文件」或「＋ 文件夹」开始\n搜索只使用文件名；已有专辑仅用于校验")
+            self.empty_label.configure(text="还没有添加音乐\n\n点击「＋ 添加文件」或「＋ 文件夹」开始\n搜索只使用文件名；已有专辑仅用于校验\n也可以直接把文件或文件夹拖进窗口")
             self.empty_label.place(relx=0.5, rely=0.43, anchor="center")
         elif not visible:
             self.empty_label.configure(text="没有符合筛选条件的歌曲")
@@ -1399,7 +1400,7 @@ class MuseTagApp:
             self.tree.delete(iid)
         self._current_id = None
         self._set_editor_enabled(False)
-        self.empty_label.configure(text="还没有添加音乐\n\n点击「＋ 添加文件」或「＋ 文件夹」开始\n搜索只使用文件名；已有专辑仅用于校验")
+        self.empty_label.configure(text="还没有添加音乐\n\n点击「＋ 添加文件」或「＋ 文件夹」开始\n搜索只使用文件名；已有专辑仅用于校验\n也可以直接把文件或文件夹拖进窗口")
         self.empty_label.place(relx=0.5, rely=0.43, anchor="center")
         self._set_progress(0, 0, "")
         self._update_counts()
@@ -1635,6 +1636,81 @@ class MuseTagApp:
             self.root.geometry(f"{width}x{height}+{x}+{y}")
         except tk.TclError:
             self.root.geometry("1380x900")
+
+    def _bind_drop_files(self):
+        """Windows 文件拖拽：使用 TkDnD，把文件/文件夹拖进任意界面区域即可添加。"""
+        if not hasattr(self.root, "drop_target_register"):
+            return
+        try:
+            from tkinterdnd2 import DND_FILES
+
+            def register(widget):
+                try:
+                    widget.drop_target_register(DND_FILES)
+                    widget.dnd_bind("<<Drop>>", self._on_tk_drop)
+                except (tk.TclError, AttributeError):
+                    pass
+                for child in widget.winfo_children():
+                    register(child)
+
+            register(self.root)
+        except Exception as exc:
+            log.warning("拖拽初始化失败：%s", exc)
+
+    def _on_tk_drop(self, event):
+        try:
+            paths = [Path(item) for item in self.root.tk.splitlist(event.data) if item]
+            self._add_dropped_paths(paths)
+        except Exception as exc:
+            log.warning("处理拖拽文件失败：%s", exc)
+        return getattr(event, "action", "copy")
+
+    def _on_drop_files(self, files):
+        # windnd 在 Windows 消息回调中触发；用 after 回到 Tk 主线程再处理。
+        paths = [Path(item) for item in (files or []) if item]
+        if not paths:
+            return
+        try:
+            self.root.after(0, self._add_dropped_paths, paths)
+        except tk.TclError:
+            pass
+
+    def _add_dropped_paths(self, paths: list[Path]):
+        if self._busy:
+            self._set_status("正在处理当前任务，完成后可继续拖入文件")
+            return
+        found: list[Path] = []
+        ignored = 0
+        for path in paths:
+            try:
+                if path.is_dir():
+                    for root_dir, dirs, files in os.walk(path):
+                        dirs[:] = [
+                            name for name in dirs
+                            if not name.startswith(".") and name not in ("$RECYCLE.BIN", "System Volume Information")
+                        ]
+                        for name in files:
+                            candidate = Path(root_dir) / name
+                            if candidate.suffix.lower() in AUDIO_EXTENSIONS:
+                                found.append(candidate)
+                        if len(found) >= 3000:
+                            break
+                elif path.is_file() and path.suffix.lower() in AUDIO_EXTENSIONS:
+                    found.append(path)
+                else:
+                    ignored += 1
+            except OSError:
+                ignored += 1
+        if not found:
+            messagebox.showinfo("没有音频文件", "拖入的内容里没有找到支持的音频文件。", parent=self.root)
+            return
+        if len(found) >= 3000:
+            messagebox.showwarning("数量较多", "一次最多添加 3000 个文件，已截取前 3000 个。", parent=self.root)
+            found = found[:3000]
+        self.settings.last_dir = str(found[0].parent)
+        self._add_paths(found)
+        if ignored and not self._busy:
+            self._set_status(f"已添加拖入文件；忽略 {ignored} 个不支持的项目")
 
     def _bind_shortcuts(self):
         self.root.bind("<Control-o>", lambda _event: self._add_files())

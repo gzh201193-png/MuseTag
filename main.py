@@ -28,7 +28,12 @@ def main():
         raise SystemExit(run_selftest())
     enable_dpi_awareness()
     setup_logging()
-    root = tk.Tk()
+    try:
+        from tkinterdnd2 import TkinterDnD
+
+        root = TkinterDnD.Tk()
+    except Exception:
+        root = tk.Tk()
     try:
         MuseTagApp(root)
     except Exception:

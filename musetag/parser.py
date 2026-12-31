@@ -53,7 +53,8 @@ _SNIPPET_WORDS = (
 )
 _COVER_WORDS = ("伴奏", "翻唱", "cover", "karaoke", "instrumental", "off vocal", "纯音乐")
 _INSTRUMENTAL_RE = re.compile(
-    r"(instrumental|inst\.?|off[\s-]?vocal|karaoke|伴奏|纯音乐|无人声|backing\s+track|纯音)",
+    # inst 必须独立成词，否则 "Against the Current" 会因为包含 inst 被误判成伴奏。
+    r"(instrumental|(?<![a-z])inst\.?(?![a-z])|off[\s-]?vocal|karaoke|伴奏|纯音乐|无人声|backing\s+track|纯音)",
     re.IGNORECASE,
 )
 _LRC_STAMP_RE = re.compile(r"^(?:\s*\[\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?\])+")

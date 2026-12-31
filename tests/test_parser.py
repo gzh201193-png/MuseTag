@@ -11,6 +11,7 @@ from musetag.parser import (
     is_ai_lyrics,
     is_credit_lyrics,
     is_filler_lyrics,
+    is_instrumental,
     is_placeholder_lyrics,
     is_sparse_lyrics,
     parse_filename,
@@ -258,3 +259,15 @@ class AlbumHintTests(unittest.TestCase):
         second = Candidate("kugou", "2", "Song", ["Artist"], "Old Album", 200)
         ranked = rank_candidates(parsed, [first, second], 200, existing_album="Old Album")
         self.assertEqual(ranked[0].source_id, "2")
+
+
+class InstrumentalKeywordTests(unittest.TestCase):
+    def test_against_is_not_instrumental(self):
+        self.assertFalse(is_instrumental("Against the Current - Legends Never Die"))
+        self.assertFalse(is_instrumental("Against the Current、Alan Walker、Mako - Legends Never Die (Alan Walker Remix)"))
+
+    def test_real_instrumental_markers(self):
+        self.assertTrue(is_instrumental("Song (Instrumental)"))
+        self.assertTrue(is_instrumental("Song (Inst.)"))
+        self.assertTrue(is_instrumental("Song (Inst)"))
+        self.assertTrue(is_instrumental("Song (伴奏)"))
