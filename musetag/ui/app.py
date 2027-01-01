@@ -34,7 +34,7 @@ from ..parser import AUDIO_EXTENSIONS, split_artists
 from ..service import MatchResult, MusicService
 from ..sources import SOURCE_COLORS, SOURCE_LABELS, SOURCE_ORDER, SOURCE_SHORT
 from ..tagging import read_existing, write_tags
-from ..version import APP_TITLE, APP_VERSION
+from ..version import APP_TITLE
 from . import theme as T
 from .playlist_dialog import PlaylistDialog
 from .unmatched_dialog import UnmatchedDialog
