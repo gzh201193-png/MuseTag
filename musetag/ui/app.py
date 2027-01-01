@@ -1069,6 +1069,7 @@ class MuseTagApp:
         if not snapshots:
             return
         workers = max(1, min(self.settings.search_concurrency, len(snapshots)))
+        concurrency_text = "单曲 · 多音源并发" if len(snapshots) == 1 else f"并发 {workers}"
         self._set_busy(True)
         self._cancel_event = threading.Event()
         cancel = self._cancel_event
@@ -1080,10 +1081,11 @@ class MuseTagApp:
             "failed": 0,
             "notfound": 0,
             "workers": workers,
+            "single": len(snapshots) == 1,
         }
         self._error_messages = []
-        self._set_progress(0, len(snapshots), f"0 / {len(snapshots)} · 并发 {workers}")
-        self._set_status(f"开始自动匹配 {len(snapshots)} 首歌曲（{workers} 首并发搜索）…")
+        self._set_progress(0, len(snapshots), f"0 / {len(snapshots)} · {concurrency_text}")
+        self._set_status(f"开始自动匹配 {len(snapshots)} 首歌曲（{concurrency_text}）…")
 
         def work():
             try:
@@ -1137,7 +1139,9 @@ class MuseTagApp:
         self._set_progress(
             self._batch["done"],
             self._batch["total"],
-            f"{self._batch['done']} / {self._batch['total']} · 并发 {self._batch.get('workers', 1)}",
+            (f"{self._batch['done']} / {self._batch['total']} · 单曲 · 多音源并发"
+             if self._batch.get("single")
+             else f"{self._batch['done']} / {self._batch['total']} · 并发 {self._batch.get('workers', 1)}"),
         )
 
     # ------------------------------------------------------------------ 写入
@@ -1454,7 +1458,8 @@ class MuseTagApp:
                 text += f"，失败 {failed} 首"
             if total > done:
                 text += f"，已停止（{done}/{total}）"
-            text += f" · 并发 {self._batch.get('workers', 1)}"
+            text += (" · 单曲 · 多音源并发" if self._batch.get("single")
+                     else f" · 并发 {self._batch.get('workers', 1)}")
             self._set_status(text)
             self._set_progress(0, 0, "")
             if any(
