@@ -34,8 +34,20 @@ def main():
         root = TkinterDnD.Tk()
     except Exception:
         root = tk.Tk()
+    if "--dragtest" in sys.argv[1:]:
+        import os as _os
+        _os.environ["MUSETAG_SKIP_TUTORIAL"] = "1"
     try:
         MuseTagApp(root)
+        if "--dragtest" in sys.argv[1:]:
+            import logging
+            root.update()
+            logging.getLogger("musetag").info(
+                "DRAGTEST root=%s has_drop=%s tkdnd=%s",
+                type(root).__name__, hasattr(root, "drop_target_register"),
+                getattr(root, "tkdnd_version", ""),
+            )
+            root.after(800, root.destroy)
     except Exception:
         import logging
 

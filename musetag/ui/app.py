@@ -1647,6 +1647,10 @@ class MuseTagApp:
             def register(widget):
                 try:
                     widget.drop_target_register(DND_FILES)
+                    # 某些 TkDnD 版本首次拖入会因缺少 Enter/Leave 处理而被拒绝，
+                    # 这里一并绑定，避免“拖了没反应”。
+                    widget.dnd_bind("<<DropEnter>>", self._on_tk_drop_enter)
+                    widget.dnd_bind("<<DropLeave>>", self._on_tk_drop_leave)
                     widget.dnd_bind("<<Drop>>", self._on_tk_drop)
                 except (tk.TclError, AttributeError):
                     pass
@@ -1654,12 +1658,30 @@ class MuseTagApp:
                     register(child)
 
             register(self.root)
+            log.info("拖拽目标已注册：根窗口及子控件")
         except Exception as exc:
             log.warning("拖拽初始化失败：%s", exc)
 
+    def _on_tk_drop_enter(self, event):
+        return getattr(event, "action", "copy")
+
+    def _on_tk_drop_leave(self, event):
+        return None
+
     def _on_tk_drop(self, event):
         try:
-            paths = [Path(item) for item in self.root.tk.splitlist(event.data) if item]
+            raw_items = self.root.tk.splitlist(event.data or "")
+            paths: list[Path] = []
+            for item in raw_items:
+                text = str(item)
+                if text.startswith("file://"):
+                    from urllib.parse import unquote, urlparse
+                    from urllib.request import url2pathname
+
+                    text = url2pathname(unquote(urlparse(text).path))
+                if text:
+                    paths.append(Path(text))
+            log.info("收到拖拽文件：%s 个", len(paths))
             self._add_dropped_paths(paths)
         except Exception as exc:
             log.warning("处理拖拽文件失败：%s", exc)
